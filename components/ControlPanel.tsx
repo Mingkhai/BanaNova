@@ -11,6 +11,7 @@ interface ControlPanelProps {
     onGenerate: () => void;
     isLoading: boolean;
     isGenerateDisabled: boolean;
+    onToggleInspiration: () => void;
 }
 
 const EditModeButton: React.FC<{
@@ -42,6 +43,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
     onGenerate,
     isLoading,
     isGenerateDisabled,
+    onToggleInspiration,
 }) => {
     const { t } = useLocalization();
     const editModes = Object.values(EditMode);
@@ -49,9 +51,17 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
     return (
         <div className="bg-gradient-to-br from-dark-surface to-dark-bg rounded-xl md:rounded-2xl p-4 md:p-6 lg:p-8 border border-dark-border shadow-2xl space-y-6 md:space-y-8 lg:sticky lg:top-24 backdrop-blur-sm">
             <div>
-                <h2 className="text-lg md:text-xl lg:text-2xl font-bold mb-4 md:mb-6 text-white flex items-center gap-2">
-                    🎨 {t('controlPanelModeTitle')}
-                </h2>
+                <div className="flex items-center justify-between mb-4 md:mb-6">
+                    <h2 className="text-lg md:text-xl lg:text-2xl font-bold text-white flex items-center gap-2">
+                        🎨 {t('controlPanelModeTitle')}
+                    </h2>
+                    <button
+                        onClick={onToggleInspiration}
+                        className="text-sm font-semibold text-brand-primary hover:text-white bg-brand-primary/10 hover:bg-brand-primary/30 px-3 py-2 rounded-lg transition-all duration-300"
+                    >
+                        ✨ Suggestions
+                    </button>
+                </div>
                 <div className={`grid gap-2 ${editModes.length > 10 ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-3' : editModes.length > 6 ? 'grid-cols-2 md:grid-cols-2' : 'grid-cols-2'}`}>
                     {editModes.map((mode) => (
                         <EditModeButton

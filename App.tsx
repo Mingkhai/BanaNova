@@ -1,5 +1,4 @@
-
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { Header } from './components/Header';
 import { MultiImageUploader } from './components/MultiImageUploader';
 import { ControlPanel } from './components/ControlPanel';
@@ -10,6 +9,10 @@ import { PROMPT_TEMPLATES } from './constants';
 import { useLocalization } from './contexts/LocalizationContext';
 import { useApiKey } from './contexts/ApiKeyContext';
 import { ApiKeyManager } from './components/ApiKeyManager';
+import { EditorCanvas } from './components/EditorCanvas';
+import { MaskingControls } from './components/MaskingControls';
+import { InspirationPanel } from './components/InspirationPanel';
+import { TrendingPrompt } from './prompts/trending';
 
 const App: React.FC = () => {
     const { locale } = useLocalization();
@@ -22,7 +25,23 @@ const App: React.FC = () => {
     const [error, setError] = useState<string | null>(null);
     const [result, setResult] = useState<GeminiPart[] | null>(null);
 
+    // Masking state
+    const [maskBlob, setMaskBlob] = useState<Blob | null>(null);
+    const [maskTool, setMaskTool] = useState<'brush' | 'eraser'>('brush');
+    const [brushSize, setBrushSize] = useState(30);
+    const [clearMask, setClearMask] = useState(false);
+
+    // Inspiration Panel state
+    const [isInspirationOpen, setIsInspirationOpen] = useState(false);
+    const isInspiredPrompt = useRef(false);
+
+
     useEffect(() => {
+        // If a prompt was just selected from the inspiration panel, don't override it.
+        if (isInspiredPrompt.current) {
+            isInspiredPrompt.current = false;
+            return;
+        }
         // This effect updates the prompt based on the selected mode and number of images.
         const templates = PROMPT_TEMPLATES[locale];
         const modeTemplate = templates[editMode];
@@ -70,13 +89,18 @@ const App: React.FC = () => {
             setError("Please upload at least one source image.");
             return;
         }
+        if (editMode === EditMode.EditWithMask && !maskBlob) {
+            setError("Please mask an area on the image before generating.");
+            return;
+        }
 
         setIsLoading(true);
         setError(null);
         setResult(null);
 
         try {
-            const resultParts = await editImageWithGemini(sourceImages, prompt, apiKey);
+            const mask = editMode === EditMode.EditWithMask ? maskBlob : null;
+            const resultParts = await editImageWithGemini(sourceImages, prompt, apiKey, mask);
             setResult(resultParts);
         } catch (err) {
             console.error(err);
@@ -84,24 +108,58 @@ const App: React.FC = () => {
         } finally {
             setIsLoading(false);
         }
-    }, [sourceImages, prompt, apiKey]);
+    }, [sourceImages, prompt, apiKey, editMode, maskBlob]);
+
+    const handleSelectPrompt = (prompt: TrendingPrompt) => {
+        // Set the ref to true to prevent the useEffect from overwriting the prompt
+        isInspiredPrompt.current = true;
+        setPrompt(prompt.prompt);
+        setEditMode(prompt.mode);
+    };
 
     if (!apiKey) {
         return <ApiKeyManager />;
     }
 
+    const isMaskingMode = editMode === EditMode.EditWithMask && sourceImageUrls.length > 0;
+
     return (
         <div className="min-h-screen bg-dark-bg text-dark-text-primary font-sans">
             <Header />
+            <InspirationPanel
+                isOpen={isInspirationOpen}
+                onClose={() => setIsInspirationOpen(false)}
+                onSelectPrompt={handleSelectPrompt}
+            />
             <main className="container mx-auto p-4 md:p-6 lg:p-12">
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 lg:gap-12">
                     {/* Left Column: Image Editor and Result */}
                     <div className="lg:col-span-2 space-y-6 md:space-y-8">
-                        <MultiImageUploader 
-                            onImageUpload={handleImageUpload} 
-                            onImageRemove={handleRemoveImage}
-                            imageUrls={sourceImageUrls}
-                        />
+                        {isMaskingMode ? (
+                             <div className="space-y-4">
+                                <EditorCanvas
+                                    imageUrl={sourceImageUrls[0]} // Masking only works on the first image for now
+                                    brushSize={brushSize}
+                                    tool={maskTool}
+                                    onMaskChange={setMaskBlob}
+                                    clearMask={clearMask}
+                                    setClearMask={setClearMask}
+                                />
+                                <MaskingControls
+                                    tool={maskTool}
+                                    setTool={setMaskTool}
+                                    brushSize={brushSize}
+                                    setBrushSize={setBrushSize}
+                                    onClearMask={() => setClearMask(true)}
+                                />
+                            </div>
+                        ) : (
+                            <MultiImageUploader
+                                onImageUpload={handleImageUpload}
+                                onImageRemove={handleRemoveImage}
+                                imageUrls={sourceImageUrls}
+                            />
+                        )}
                         <ResultView resultParts={result} isLoading={isLoading} error={error} />
                     </div>
 
@@ -114,7 +172,8 @@ const App: React.FC = () => {
                             onPromptChange={setPrompt}
                             onGenerate={handleGenerate}
                             isLoading={isLoading}
-                            isGenerateDisabled={sourceImages.length === 0}
+                            isGenerateDisabled={sourceImages.length === 0 || (isMaskingMode && !maskBlob)}
+                            onToggleInspiration={() => setIsInspirationOpen(true)}
                         />
                     </div>
                 </div>

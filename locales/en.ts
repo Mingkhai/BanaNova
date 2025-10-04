@@ -55,7 +55,8 @@ export const en = {
         WatercolorStyle: "Watercolor Style",
         // Chế độ nam - nữ
         MaleStyle: "Male Style",
-        AoDaiStyle: "Ao Dai Style"
+        AoDaiStyle: "Ao Dai Style",
+        EditWithMask: "Edit with Mask"
     },
     exportTitle: "Export Options",
     exportFormat: "Format",

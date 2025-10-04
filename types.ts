@@ -26,6 +26,7 @@ export enum EditMode {
     // Chế độ nam - nữ
     MaleStyle = "MaleStyle",
     AoDaiStyle = "AoDaiStyle",
+    EditWithMask = "EditWithMask",
 }
 
 export interface GeminiPart {

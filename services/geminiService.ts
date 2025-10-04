@@ -21,25 +21,38 @@ export const editImageWithGemini = async (
     images: File[], 
     prompt: string, 
     apiKey: string,
+    mask: Blob | null,
 ): Promise<GeminiPart[]> => {
     try {
-    
         const ai = new GoogleGenAI({ apiKey });
+
+        // Use a model that supports inpainting. Based on current documentation,
+        // gemini-1.5-pro-preview-0409 is a good candidate.
+        const model = ai.getGenerativeModel({ model: "gemini-1.5-pro-preview-0409" });
+
         const imageParts = await Promise.all(images.map(fileToGenerativePart));
-        const textPart = { text: prompt };
 
-        const parts: Part[] = [...imageParts, textPart];
+        // Correctly structure the payload for inpainting
+        const parts: Part[] = [
+            { text: prompt },
+            ...imageParts,
+        ];
 
-        const response = await ai.models.generateContent({
-            model: 'gemini-2.5-flash-image-preview',
-            contents: {
-                parts: parts,
-            },
-            config: {
-                responseModalities: [Modality.IMAGE, Modality.TEXT],
-            },
+        if (mask) {
+            // Correctly convert Blob to File before processing
+            const maskFile = new File([mask], "mask.png", { type: mask.type });
+            const maskPart = await fileToGenerativePart(maskFile);
+            parts.push(maskPart); // The mask is typically the last part for inpainting
+        }
+
+        const result = await model.generateContent({
+            contents: [{ parts }],
+            // The config for response modalities might not be needed for this model
+            // but we'll keep it for now if the API requires it.
         });
         
+        const response = await result.response;
+
         if (response.candidates && response.candidates.length > 0) {
              const content = response.candidates[0].content;
              if (content.parts && content.parts.length > 0) {

@@ -55,7 +55,8 @@ export const vi = {
         WatercolorStyle: "Phong cách màu nước",
         // Chế độ nam - nữ
         MaleStyle: "Phong cách nam",
-        AoDaiStyle: "Áo dài Việt Nam"
+        AoDaiStyle: "Phong cách Áo dài",
+        EditWithMask: "Chỉnh sửa bằng Mặt nạ"
     },
     exportTitle: "Tùy chọn xuất file",
     exportFormat: "Định dạng",

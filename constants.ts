@@ -46,7 +46,8 @@ export const PROMPT_TEMPLATES: Record<Locale, Record<EditMode, PromptTemplate>> 
         
         // Chế độ nam - nữ
         [EditMode.MaleStyle]: "Add short styled haircut, light beard, and a black tuxedo. Create a sophisticated and masculine appearance.",
-        [EditMode.AoDaiStyle]: "Change outfit to traditional Vietnamese Ao Dai in red silk with floral embroidery. Maintain elegant posture and cultural authenticity."
+        [EditMode.AoDaiStyle]: "Change outfit to traditional Vietnamese Ao Dai in red silk with floral embroidery. Maintain elegant posture and cultural authenticity.",
+        [EditMode.EditWithMask]: "Describe the change you want to make to the masked area. For example: 'make the masked shirt blue' or 'add sunglasses to the masked face'."
     },
     vi: {
         [EditMode.RemoveObject]: "Xóa {vật thể} khỏi hình ảnh. Ví dụ: 'xóa chiếc xe hơi màu đỏ'. Lấp đầy không gian một cách hợp lý với bối cảnh xung quanh, giữ nguyên ánh sáng và kết cấu.",
@@ -87,6 +88,7 @@ export const PROMPT_TEMPLATES: Record<Locale, Record<EditMode, PromptTemplate>> 
         
         // Chế độ nam - nữ
         [EditMode.MaleStyle]: "Thêm kiểu tóc ngắn gọn gàng, râu nhẹ và vest tuxedo đen. Tạo vẻ ngoài tinh tế và nam tính.",
-        [EditMode.AoDaiStyle]: "Thay đổi trang phục thành áo dài truyền thống Việt Nam bằng lụa đỏ với thêu hoa. Giữ tư thế thanh lịch và tính xác thực văn hóa."
+        [EditMode.AoDaiStyle]: "Thay đổi trang phục thành áo dài truyền thống Việt Nam bằng lụa đỏ với thêu hoa. Giữ tư thế thanh lịch và tính xác thực văn hóa.",
+        [EditMode.EditWithMask]: "Mô tả thay đổi bạn muốn thực hiện cho vùng được chọn. Ví dụ: 'làm cho chiếc áo được chọn có màu xanh' hoặc 'thêm kính râm vào khuôn mặt được chọn'."
     }
 };
